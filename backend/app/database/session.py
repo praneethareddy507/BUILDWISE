@@ -1,0 +1,21 @@
+# TODO: Implement this module.
+
+from sqlalchemy.orm import sessionmaker
+
+from app.database.connection import engine
+
+
+SessionLocal = sessionmaker(
+    bind=engine,
+    autocommit=False,
+    autoflush=False
+)
+
+
+def get_db():
+    db = SessionLocal()
+
+    try:
+        yield db
+    finally:
+        db.close()

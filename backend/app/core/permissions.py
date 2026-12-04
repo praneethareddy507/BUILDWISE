@@ -1,0 +1,30 @@
+# TODO: Implement this module.
+from fastapi import Depends, HTTPException, status
+
+from app.api.routes.auth import get_current_user
+from app.models import User
+
+
+def require_roles(*allowed_roles: str):
+
+    def role_checker(
+        current_user: User = Depends(get_current_user)
+    ):
+        if (
+            current_user.role is None
+            or current_user.role.name not in allowed_roles
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You do not have permission to perform this action"
+            )
+
+        return current_user
+
+    return role_checker
+
+ADMIN = "Admin"
+PROJECT_MANAGER = "Project Manager"
+SITE_ENGINEER = "Site Engineer"
+LABOUR_MANAGER = "Labour Manager"
+CONTRACTOR = "Contractor"
