@@ -1,1 +1,7 @@
-# TODO: Implement this module.
+export {
+  calculateWages,
+  generatePayment,
+  getPayments,
+  getPayment,
+  updatePayment,
+} from "./labourService";

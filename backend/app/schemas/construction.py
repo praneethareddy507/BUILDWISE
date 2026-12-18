@@ -1,47 +1,64 @@
 
+
+
+
+
+
+from pydantic import (
+    BaseModel,
+    Field,
+    ConfigDict,
+    EmailStr,
+    field_validator,
+)
+from typing import Optional, Literal
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Optional
-
-from pydantic import BaseModel, Field, ConfigDict
-from typing import Literal
 
 
 # ---------- CONTRACTOR ----------
-
 class ContractorCreate(BaseModel):
+    company_name: str = Field(min_length=1, pattern=r"\S")
+    contact_person: str
+    email: Optional[EmailStr] = None
+    phone: str = Field(pattern=r"^[0-9]{10}$")
+    address: Optional[str] = None
+    specialization: str
+
+
+class ContractorResponse(BaseModel):
+    id: int
     company_name: str
     contact_person: str
     email: Optional[str] = None
     phone: str
     address: Optional[str] = None
     specialization: str
-
-
-class ContractorResponse(ContractorCreate):
-    id: int
     is_active: bool
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
 
 
+
+    
+
+
 # ---------- BOQ ----------
 
 class BOQCreate(BaseModel):
     project_id: int
-    item_name: str
+    item_name: str = Field(min_length=1, pattern=r"\S")
     description: Optional[str] = None
-    unit: str
+    unit: str = Field(min_length=1, pattern=r"\S")
     quantity: Decimal = Field(gt=0)
     unit_price: Decimal = Field(ge=0)
-
 
 class BOQResponse(BaseModel):
     id: int
     project_id: int
     item_name: str
-    description: Optional[str]
+    description: Optional[str] = None
     unit: str
     quantity: Decimal
     unit_price: Decimal
@@ -55,13 +72,19 @@ class BOQResponse(BaseModel):
 
 class ExpenseCreate(BaseModel):
     project_id: int
-    category: str
-    description: str
+    category: str = Field(min_length=1, pattern=r"\S")
+    description: str = Field(min_length=1, pattern=r"\S")
     amount: Decimal = Field(gt=0)
     expense_date: date
-    payment_status: str = "Paid"
+    payment_status: Literal["Paid", "Pending"] = "Paid"
     vendor_name: Optional[str] = None
 
+    @field_validator("expense_date")
+    @classmethod
+    def validate_expense_date(cls, value: date) -> date:
+        if value > date.today():
+            raise ValueError("Expense date cannot be in the future")
+        return value
 
 class ExpenseResponse(BaseModel):
     id: int
@@ -71,22 +94,19 @@ class ExpenseResponse(BaseModel):
     amount: Decimal
     expense_date: date
     payment_status: str
-    vendor_name: Optional[str]
+    vendor_name: Optional[str] = None
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
 
-
 # ---------- TENDER ----------
-
 class TenderCreate(BaseModel):
     project_id: int
-    title: str
+    title: str = Field(min_length=1, pattern=r"\S")
     description: Optional[str] = None
     estimated_cost: Decimal = Field(gt=0)
     submission_deadline: date
-    status: str = "Open"
-
+    status: Literal["Open"] = "Open"
 
 class TenderResponse(BaseModel):
     id: int

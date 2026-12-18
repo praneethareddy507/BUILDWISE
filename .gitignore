@@ -28,3 +28,7 @@ dist/
 # Operating system
 .DS_Store
 Thumbs.db
+
+# Automated testing output
+playwright-report/
+test-results/
